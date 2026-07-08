@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constelação — Ciência cidadã para todos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0f1e;
+    --bg-panel: #111a30;
+    --bg-panel-2: #0d1526;
+    --gold: #e8b94d;
+    --gold-dim: #a9863a;
+    --violet: #8d7fe0;
+    --text-primary: #f1ede2;
+    --text-muted: #8d96ac;
+    --line: rgba(241, 237, 226, 0.1);
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.01em; }
+
+  .mono { font-family: 'Space Mono', monospace; }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* NAV */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 32px;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 38px;
+    letter-spacing: 0.01em;
+  }
+  .logo span.glow-c {
+    color: var(--gold);
+    position: relative;
+    display: inline-block;
+    text-shadow:
+      0 0 4px rgba(232,185,77,0.85),
+      0 0 10px rgba(232,185,77,0.5),
+      0 0 18px rgba(232,185,77,0.3);
+    animation: logoGlow 3.2s ease-in-out infinite;
+  }
+
+  @keyframes logoGlow {
+    0%, 100% {
+      text-shadow:
+        0 0 3px rgba(232,185,77,0.7),
+        0 0 7px rgba(232,185,77,0.4),
+        0 0 12px rgba(232,185,77,0.2);
+    }
+    50% {
+      text-shadow:
+        0 0 6px rgba(232,185,77,1),
+        0 0 14px rgba(232,185,77,0.65),
+        0 0 26px rgba(232,185,77,0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo span.glow-c { animation: none; }
+  }
+  .nav-links { display: flex; gap: 36px; font-size: 14px; color: var(--text-muted); }
+  .nav-links a:hover { color: var(--text-primary); }
+  .nav-cta {
+    border: 1px solid var(--line);
+    padding: 9px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--text-primary) !important;
+  }
+  .nav-cta:hover { border-color: var(--gold); background: rgba(232,185,77,0.06); }
+  .nav-cta { background: transparent; cursor: pointer; font-family: 'Inter', sans-serif; }
+
+  /* LOGIN MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6,9,18,0.75);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    max-width: 380px;
+    width: 100%;
+    position: relative;
+  }
+  .modal-box h3 { font-size: 22px; margin-bottom: 8px; }
+  .modal-box p.modal-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+  .modal-box input {
+    width: 100%;
+    background: var(--bg-panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .modal-box input:focus { outline: none; border-color: var(--gold); }
+  .modal-actions { display: flex; gap: 12px; margin-top: 4px; }
+  .modal-actions .btn-primary, .modal-actions .btn-secondary { flex: 1; text-align: center; }
+  .modal-close {
+    position: absolute;
+    top: 18px; right: 18px;
+    background: none; border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--text-primary); }
+  .modal-note { font-size: 12px; color: var(--text-muted); margin-top: 18px; text-align: center; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 90px 32px 120px;
+    text-align: center;
+    overflow: hidden;
+  }
+  #constellation-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.85;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; }
+
+  /* REAL CONSTELLATIONS */
+  .real-constellations { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .const-link {
+    position: absolute;
+    display: block;
+    width: 160px;
+    pointer-events: auto;
+    opacity: 0.6;
+    transition: opacity 0.35s ease;
+  }
+  .const-link:hover, .const-link:focus-visible { opacity: 1; }
+  .const-link svg { width: 100%; height: auto; overflow: visible; }
+  .const-lines line { stroke: var(--violet); stroke-width: 0.6; opacity: 0.5; stroke-linecap: round; }
+  .const-stars circle {
+    fill: var(--gold);
+    filter: drop-shadow(0 0 2.5px rgba(232,185,77,0.9)) drop-shadow(0 0 6px rgba(232,185,77,0.45));
+    animation: starGlow 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .const-stars circle:nth-of-type(2n) { animation-delay: 0.6s; }
+  .const-stars circle:nth-of-type(3n) { animation-delay: 1.3s; }
+  .const-stars circle:nth-of-type(4n) { animation-delay: 1.9s; }
+  .const-stars circle.antares {
+    fill: #e58b73;
+    filter: drop-shadow(0 0 2.5px rgba(229,139,115,0.9)) drop-shadow(0 0 6px rgba(229,139,115,0.45));
+  }
+
+  @keyframes starGlow {
+    0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 2px rgba(232,185,77,0.7)) drop-shadow(0 0 4px rgba(232,185,77,0.3)); }
+    50% { opacity: 1; filter: drop-shadow(0 0 3.5px rgba(232,185,77,1)) drop-shadow(0 0 9px rgba(232,185,77,0.6)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .const-stars circle { animation: none; }
+  }
+  .const-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    fill: var(--text-muted);
+    text-anchor: middle;
+    letter-spacing: 0.04em;
+    opacity: 0.55;
+    transition: opacity 0.35s ease, fill 0.35s ease;
+  }
+  .const-link:hover .const-label, .const-link:focus-visible .const-label { fill: var(--gold); opacity: 1; }
+
+  .pos-tl { top: 8%; left: 4%; width: 240px; }
+  .pos-tr { top: 10%; right: 5%; width: 220px; }
+  .pos-bl { bottom: 6%; left: 8%; width: 180px; }
+  .pos-br { bottom: 4%; right: 9%; width: 170px; }
+
+  @media (max-width: 860px) {
+    .pos-tl, .pos-tr { width: 130px; }
+    .pos-bl, .pos-br { width: 110px; }
+    .pos-tl { top: 4%; left: 2%; }
+    .pos-tr { top: 4%; right: 2%; }
+  }
+
+  /* SITE-WIDE CONSTELLATIONS (scroll naturally with the page, anchored inside sections) */
+  .const-link.roaming { position: static; opacity: 0.6; }
+  .const-link.roaming:hover, .const-link.roaming:focus-visible { opacity: 1; }
+
+  .const-row { display: flex; margin-bottom: 8px; }
+  .const-row.justify-between { justify-content: space-between; }
+  .const-row.justify-end { justify-content: flex-end; }
+  .const-row.justify-start { justify-content: flex-start; }
+
+  .pos-orion { width: 190px; }
+  .pos-cisne { width: 200px; }
+  .pos-golfinho { width: 150px; }
+  .pos-sagitario { width: 190px; }
+  .pos-andromeda { width: 180px; }
+  .pos-coroa { width: 200px; }
+
+  @media (max-width: 860px) {
+    .const-link.roaming { display: none; }
+    .const-row { margin-bottom: 0; }
+  }
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 24px;
+    border: 1px solid rgba(232,185,77,0.3);
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.08;
+    margin-bottom: 24px;
+  }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero p.lead {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+  .hero-ctas { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary, .btn-secondary {
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary { background: var(--gold); color: #1a1305; }
+  .btn-primary:hover { background: #f0c86a; }
+  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--text-primary); }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+
+  /* STAT BAR */
+  .stat-bar {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-panel-2);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .stat {
+    padding: 36px 24px;
+    text-align: center;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 30px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .stat .label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+  /* SECTION GENERAL */
+  section { padding: 100px 32px; position: relative; }
+  .section-head { max-width: 620px; margin-bottom: 56px; position: relative; z-index: 2; }
+  .section-head .eyebrow-plain {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--violet);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 14px;
+  }
+  .section-head h2 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 16px; }
+  .section-head p { color: var(--text-muted); font-size: 16px; }
+  .center { text-align: center; margin-left: auto; margin-right: auto; }
+
+  /* PROBLEM SECTION */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  .myth-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .myth-card .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+  .tag.myth { background: rgba(220,90,90,0.15); color: #e28a8a; }
+  .tag.fact { background: rgba(120,190,140,0.15); color: #8fd1a4; }
+  .myth-card p { font-size: 14.5px; color: var(--text-primary); }
+  .myth-card .sub { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
+  .myth-card .myth-source {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11.5px;
+    color: var(--violet);
+    margin-top: 8px;
+    border-bottom: 1px solid transparent;
+  }
+  .myth-card .myth-source:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* PROJECTS - constellation-style cards */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .project-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    position: relative;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .project-card:hover { transform: translateY(-4px); border-color: rgba(232,185,77,0.4); }
+  .project-card .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 14px 2px rgba(232,185,77,0.6);
+    margin-bottom: 20px;
+  }
+  .project-card h3 { font-size: 19px; margin-bottom: 10px; font-weight: 600; font-style: italic;}
+  .project-card p { color: var(--text-muted); font-size: 14.5px; margin-bottom: 20px; }
+  .project-card .meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .project-card .meta .diff { color: var(--violet); }
+
+  /* IMPACT SECTION */
+  .impact-list { display: flex; flex-direction: column; }
+  .impact-item {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 28px;
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .impact-item:last-child { border-bottom: 1px solid var(--line); }
+  .impact-item .code { font-family: 'Space Mono', monospace; color: var(--gold); font-size: 13px; padding-top: 4px; }
+  .impact-item h3 { font-size: 21px; margin-bottom: 8px; }
+  .impact-item p { color: var(--text-muted); font-size: 15px; max-width: 620px; }
+
+  /* CTA FOOTER SECTION */
+  /* ABOUT SECTION */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .about-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 26px;
+  }
+  .about-card h3 { font-size: 18px; margin-bottom: 10px; font-style: italic; }
+  .about-card p { color: var(--text-muted); font-size: 14.5px; }
+
+  /* EVIDENCE SECTION */
+  .evidence-list {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+  .evidence-item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 28px;
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .evidence-item:last-child { border-bottom: 1px solid var(--line); }
+  .evidence-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .evidence-item h3 { font-size: 19px; margin-bottom: 8px; }
+  .evidence-item p { color: var(--text-muted); font-size: 15px; max-width: 640px; }
+  .evidence-item p em { color: var(--text-primary); font-style: italic; }
+  .evidence-source {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 860px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .evidence-item { grid-template-columns: 60px 1fr; }
+  }
+
+  .cta-final {
+    background: var(--bg-panel-2);
+    border-top: 1px solid var(--line);
+    text-align: center;
+    padding: 110px 32px;
+    position: relative;
+  }
+  .cta-final h2 { font-size: clamp(30px, 5vw, 46px); max-width: 640px; margin: 0 auto 20px; position: relative; z-index: 2; }
+  .cta-final p { color: var(--text-muted); margin-bottom: 40px; position: relative; z-index: 2; }
+  .cta-final .btn-primary { position: relative; z-index: 2; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 48px 32px;
+  }
+  .footer-grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .footer-grid .logo { font-size: 24px; }
+  .footer-links { display: flex; gap: 28px; font-size: 13px; color: var(--text-muted); }
+  .footer-note { font-size: 12px; color: var(--text-muted); margin-top: 20px; text-align: center; position: relative; z-index: 2; }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .impact-item { grid-template-columns: 50px 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #constellation-canvas { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Constela<span class="glow-c">ç</span>ão</div>
+  <div class="nav-links">
+    <a href="#sobre">Sobre nós</a>
+    <a href="#problema">O problema</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#impacto">Por que importa</a>
+  </div>
+  <button id="navLoginBtn" class="nav-cta">Entrar</button>
+</nav>
+
+<div class="modal-overlay" id="loginModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalCloseBtn" aria-label="Fechar">&times;</button>
+    <div id="modalLoggedOut">
+      <h3>Criar seu perfil</h3>
+      <p class="modal-sub">Só o essencial pra guardar seu progresso neste navegador.</p>
+      <input type="text" id="profileNameInput" placeholder="Seu nome ou apelido" maxlength="30">
+      <div class="modal-actions">
+        <button class="btn-primary" id="createProfileBtn" style="border:none;">Criar perfil</button>
+      </div>
+      <p class="modal-note">Por enquanto seu perfil fica salvo só neste navegador. Em breve: contas de verdade, sincronizadas em qualquer dispositivo.</p>
+    </div>
+    <div id="modalLoggedIn" style="display:none;">
+      <h3>Olá, <span id="profileNameDisplay"></span> 👋</h3>
+      <p class="modal-sub">Seu perfil está salvo neste navegador.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="logoutBtn" style="width:100%;">Sair do perfil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <canvas id="constellation-canvas"></canvas>
+
+  <div class="real-constellations" aria-hidden="false">
+    <a class="const-link pos-tl" href="https://pt.wikipedia.org/wiki/Ursa_Maior" target="_blank" rel="noopener" aria-label="Ursa Maior — abrir na Wikipédia">
+      <svg viewBox="0 0 160 140">
+        <g class="const-lines">
+          <line x1="10" y1="90" x2="35" y2="75"/>
+          <line x1="35" y1="75" x2="60" y2="65"/>
+          <line x1="60" y1="65" x2="85" y2="60"/>
+          <line x1="85" y1="60" x2="115" y2="60"/>
+          <line x1="115" y1="60" x2="120" y2="90"/>
+          <line x1="120" y1="90" x2="90" y2="85"/>
+          <line x1="90" y1="85" x2="85" y2="60"/>
+        </g>
+        <g class="const-stars">
+          <circle cx="10" cy="90" r="2.4"/><circle cx="35" cy="75" r="2"/><circle cx="60" cy="65" r="2.6"/>
+          <circle cx="85" cy="60" r="2.8"/><circle cx="115" cy="60" r="2.6"/><circle cx="120" cy="90" r="2.2"/><circle cx="90" cy="85" r="2"/>
+        </g>
+        <text x="65" y="128" class="const-label">Ursa Maior</text>
+      </svg>
+    </a>
+
+    <a class="const-link pos-tr" href="https://pt.wikipedia.org/wiki/Cassiopeia_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Cassiopeia — abrir na Wikipédia">
+      <svg viewBox="0 0 160 110">
+        <g class="const-lines">
+          <line x1="10" y1="40" x2="40" y2="80"/>
+          <line x1="40" y1="80" x2="70" y2="30"/>
+          <line x1="70" y1="30" x2="100" y2="80"/>
+          <line x1="100" y1="80" x2="130" y2="40"/>
+        </g>
+        <g class="const-stars">
+          <circle cx="10" cy="40" r="2.2"/><circle cx="40" cy="80" r="2.4"/><circle cx="70" cy="30" r="2.8"/>
+          <circle cx="100" cy="80" r="2.4"/><circle cx="130" cy="40" r="2.2"/>
+        </g>
+        <text x="70" y="102" class="const-label">Cassiopeia</text>
+      </svg>
+    </a>
+
+    <a class="const-link pos-bl" href="https://pt.wikipedia.org/wiki/Cruzeiro_do_Sul_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Cruzeiro do Sul — abrir na Wikipédia">
+      <svg viewBox="0 0 140 130">
+        <g class="const-lines">
+          <line x1="70" y1="20" x2="65" y2="105"/>
+          <line x1="25" y1="55" x2="110" y2="60"/>
+        </g>
+        <g class="const-stars">
+          <circle cx="70" cy="20" r="2.6"/><circle cx="65" cy="105" r="3"/>
+          <circle cx="25" cy="55" r="2.4"/><circle cx="110" cy="60" r="2.4"/>
+        </g>
+        <text x="65" y="126" class="const-label">Cruzeiro do Sul</text>
+      </svg>
+    </a>
+
+    <a class="const-link pos-br" href="https://pt.wikipedia.org/wiki/Esc%C3%B3rpio_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Escorpião — abrir na Wikipédia">
+      <svg viewBox="0 0 110 150">
+        <g class="const-lines">
+          <line x1="20" y1="15" x2="38" y2="32"/>
+          <line x1="38" y1="32" x2="52" y2="50"/>
+          <line x1="52" y1="50" x2="62" y2="70"/>
+          <line x1="62" y1="70" x2="70" y2="92"/>
+          <line x1="70" y1="92" x2="62" y2="112"/>
+          <line x1="62" y1="112" x2="46" y2="122"/>
+        </g>
+        <g class="const-stars">
+          <circle cx="20" cy="15" r="2.2"/><circle cx="38" cy="32" r="2.2"/>
+          <circle cx="52" cy="50" r="3" class="antares"/><circle cx="62" cy="70" r="2.2"/>
+          <circle cx="70" cy="92" r="2.2"/><circle cx="62" cy="112" r="2.2"/><circle cx="46" cy="122" r="2"/>
+        </g>
+        <text x="45" y="142" class="const-label">Escorpião</text>
+      </svg>
+    </a>
+  </div>
+
+  <div class="hero-content">
+    <span class="eyebrow">Ciência cidadã · em português</span>
+    <h1>Cada pessoa é um ponto.<br>Juntas, formamos <em>uma constelação</em>.</h1>
+    <p class="lead">Ajude pesquisas reais de astronomia e física — sem precisar de diploma, telescópio ou jargão. Dez minutos do seu dia viram dados de verdade para a ciência.</p>
+    <div class="hero-ctas">
+      <a href="#projetos" class="btn-primary" style="display:inline-block;">Contribuir agora</a>
+      <a href="#impacto" class="btn-secondary" style="display:inline-block;">Ver como funciona</a>
+    </div>
+  </div>
+</section>
+
+<div class="stat-bar">
+  <div class="stat-grid">
+    <div class="stat"><div class="num">12</div><div class="label">projetos ativos</div></div>
+    <div class="stat"><div class="num">0</div><div class="label">contribuições da comunidade</div></div>
+    <div class="stat"><div class="num">100%</div><div class="label">dados usados por cientistas reais</div></div>
+    <div class="stat"><div class="num">R$ 0</div><div class="label">custo para participar</div></div>
+  </div>
+</div>
+
+<section id="problema">
+  <div class="const-row justify-between">
+  <a class="const-link roaming pos-orion" href="https://pt.wikipedia.org/wiki/Constela%C3%A7%C3%A3o_de_%C3%93rion" target="_blank" rel="noopener" aria-label="Órion — abrir na Wikipédia">
+    <svg viewBox="0 0 140 180">
+      <g class="const-lines">
+        <line x1="40" y1="35" x2="100" y2="30"/>
+        <line x1="40" y1="35" x2="55" y2="80"/>
+        <line x1="100" y1="30" x2="85" y2="90"/>
+        <line x1="55" y1="80" x2="70" y2="85"/>
+        <line x1="70" y1="85" x2="85" y2="90"/>
+        <line x1="55" y1="80" x2="35" y2="145"/>
+        <line x1="85" y1="90" x2="95" y2="140"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="40" cy="35" r="2.6"/><circle cx="100" cy="30" r="2.8"/>
+        <circle cx="55" cy="80" r="2"/><circle cx="70" cy="85" r="2"/><circle cx="85" cy="90" r="2"/>
+        <circle cx="35" cy="145" r="2.4"/><circle cx="95" cy="140" r="2.4"/>
+      </g>
+      <text x="65" y="168" class="const-label">Órion</text>
+    </svg>
+  </a>
+  <a class="const-link roaming pos-cisne" href="https://pt.wikipedia.org/wiki/Cygnus_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Cisne — abrir na Wikipédia">
+    <svg viewBox="0 0 140 150">
+      <g class="const-lines">
+        <line x1="70" y1="15" x2="70" y2="60"/>
+        <line x1="70" y1="60" x2="70" y2="130"/>
+        <line x1="30" y1="55" x2="70" y2="60"/>
+        <line x1="70" y1="60" x2="110" y2="65"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="70" cy="15" r="2.8"/><circle cx="70" cy="60" r="2.2"/><circle cx="70" cy="130" r="2.4"/>
+        <circle cx="30" cy="55" r="2.2"/><circle cx="110" cy="65" r="2.2"/>
+      </g>
+      <text x="70" y="146" class="const-label">Cisne</text>
+    </svg>
+  </a>
+  </div>
+  <div class="container problem-grid">
+    <div>
+      <span class="eyebrow-plain">O problema</span>
+      <h2 style="margin-bottom: 20px;">A desinformação viaja mais rápido que a luz das estrelas</h2>
+      <p style="color: var(--text-muted); font-size: 16px; margin-bottom: 8px;">Mitos sobre o espaço se espalham rápido porque soam interessantes. A resposta não é ignorar essa curiosidade — é dar um destino melhor pra ela: ciência de verdade, contada sem enrolação.</p>
+    </div>
+    <div>
+      <div class="myth-card">
+        <span class="tag myth">mito</span>
+        <div>
+          <p>"A NASA escondeu contato com alienígenas"</p>
+          <div class="sub">Circula há décadas sem nenhuma fonte verificável.</div>
+          <a class="myth-source" href="https://www.politifact.com/factchecks/2018/jun/25/blog-posting/no-nasa-has-not-communicated-aliens/" target="_blank" rel="noopener">Fonte: PolitiFact ↗</a>
+        </div>
+      </div>
+      <div class="myth-card">
+        <span class="tag fact">real</span>
+        <div>
+          <p>Qualquer pessoa pode acessar dados brutos de telescópios da NASA</p>
+          <div class="sub">Publicados abertamente — é a base do Open Science.</div>
+          <a class="myth-source" href="https://mast.stsci.edu/" target="_blank" rel="noopener">Fonte: MAST (arquivo público de telescópios) ↗</a>
+        </div>
+      </div>
+      <div class="myth-card">
+        <span class="tag myth">mito</span>
+        <div>
+          <p>"As fotos do espaço são todas geradas por computador"</p>
+          <div class="sub">Confunde processamento de imagem com invenção de imagem.</div>
+          <a class="myth-source" href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-are-webbs-full-color-images-made/" target="_blank" rel="noopener">Fonte: NASA Science ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projetos">
+  <div class="const-row justify-between">
+  <a class="const-link roaming pos-golfinho" href="https://pt.wikipedia.org/wiki/Delphinus" target="_blank" rel="noopener" aria-label="Golfinho — abrir na Wikipédia">
+    <svg viewBox="0 0 70 90">
+      <g class="const-lines">
+        <line x1="30" y1="15" x2="55" y2="20"/>
+        <line x1="55" y1="20" x2="60" y2="45"/>
+        <line x1="60" y1="45" x2="35" y2="45"/>
+        <line x1="35" y1="45" x2="30" y2="15"/>
+        <line x1="35" y1="45" x2="10" y2="65"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="30" cy="15" r="2.2"/><circle cx="55" cy="20" r="2.2"/>
+        <circle cx="60" cy="45" r="2"/><circle cx="35" cy="45" r="2"/><circle cx="10" cy="65" r="2.2"/>
+      </g>
+      <text x="35" y="84" class="const-label">Golfinho</text>
+    </svg>
+  </a>
+  <a class="const-link roaming pos-sagitario" href="https://pt.wikipedia.org/wiki/Sagittarius_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Sagitário — abrir na Wikipédia">
+    <svg viewBox="0 0 140 130">
+      <g class="const-lines">
+        <line x1="20" y1="60" x2="10" y2="90"/>
+        <line x1="10" y1="90" x2="40" y2="100"/>
+        <line x1="40" y1="100" x2="75" y2="105"/>
+        <line x1="75" y1="105" x2="95" y2="80"/>
+        <line x1="95" y1="80" x2="70" y2="50"/>
+        <line x1="70" y1="50" x2="45" y2="55"/>
+        <line x1="45" y1="55" x2="20" y2="60"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="20" cy="60" r="2.2"/><circle cx="10" cy="90" r="2.2"/><circle cx="40" cy="100" r="2.2"/>
+        <circle cx="75" cy="105" r="2.4"/><circle cx="95" cy="80" r="2.6"/><circle cx="70" cy="50" r="2.2"/><circle cx="45" cy="55" r="2"/>
+      </g>
+      <text x="60" y="124" class="const-label">Sagitário</text>
+    </svg>
+  </a>
+  </div>
+  <div class="section-head">
+    <span class="eyebrow-plain">Como funciona</span>
+    <h2>Escolha um projeto. Contribua em minutos.</h2>
+    <p>Cada card é uma pesquisa real em andamento. Você participa direto pelo navegador, sem instalar nada.</p>
+  </div>
+  <div class="projects-grid">
+    <a class="project-card" href="https://www.zooniverse.org/projects/zookeeper/galaxy-zoo" target="_blank" rel="noopener">
+      <div class="dot"></div>
+      <h3>Galaxy Zoo</h3>
+      <p>Ajude astrônomos a classificar formatos de galáxias reais fotografadas pelo telescópio James Webb — o olho humano ainda vence os algoritmos nessa tarefa.</p>
+      <div class="meta"><span>~5 min/sessão</span><span class="diff">iniciante</span></div>
+    </a>
+    <a class="project-card" href="https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess" target="_blank" rel="noopener">
+      <div class="dot"></div>
+      <h3>Planet Hunters TESS</h3>
+      <p>Analise curvas de luz de estrelas capturadas pelo satélite TESS da NASA e ajude a encontrar sinais de planetas fora do sistema solar.</p>
+      <div class="meta"><span>~10 min/sessão</span><span class="diff">intermediário</span></div>
+    </a>
+    <a class="project-card" href="https://globeatnight.org/" target="_blank" rel="noopener">
+      <div class="dot"></div>
+      <h3>Globe at Night</h3>
+      <p>Registre o brilho do céu da sua cidade à noite e contribua para um mapa mundial de quanto ainda conseguimos ver das estrelas.</p>
+      <div class="meta"><span>~2 min/sessão</span><span class="diff">iniciante</span></div>
+    </a>
+  </div>
+</section>
+
+<section id="impacto">
+  <div class="section-head">
+    <span class="eyebrow-plain">Por que isso importa</span>
+    <h2>Física e astronomia não ficam só no céu</h2>
+    <p>Conceitos que parecem distantes moldam coisas que você usa todo dia.</p>
+  </div>
+  <div class="impact-list">
+    <div class="impact-item">
+      <span class="code">01</span>
+      <div><h3>Seu GPS depende de relatividade</h3><p>Satélites de navegação precisam corrigir efeitos da relatividade de Einstein — sem isso, seu mapa erraria por quilômetros a cada dia.</p></div>
+    </div>
+    <div class="impact-item">
+      <span class="code">02</span>
+      <div><h3>Tempestades solares afetam sua energia elétrica</h3><p>Explosões no Sol podem derrubar redes elétricas e comunicações na Terra — e são monitoradas o tempo todo por observatórios abertos ao público.</p></div>
+    </div>
+    <div class="impact-item">
+      <span class="code">03</span>
+      <div><h3>A câmera do seu celular usa física de telescópio</h3><p>As mesmas técnicas de captação de luz de baixa intensidade usadas em observatórios estão no sensor que tira sua foto no escuro.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sobre">
+  <div class="section-head">
+    <span class="eyebrow-plain">Sobre nós</span>
+    <h2>Um projeto nascido da curiosidade, não de um laboratório</h2>
+    <p>O Constelação começou como o projeto pessoal de alguém apaixonado por astronomia, física e divulgação científica — com formação em Open Science pela NASA — e que queria transformar essa paixão em algo que qualquer pessoa pudesse usar, sem precisar de diploma.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-card">
+      <h3>Nossa missão</h3>
+      <p>Conectar curiosidade cotidiana a pesquisa científica real, combatendo desinformação com participação em vez de discurso.</p>
+    </div>
+    <div class="about-card">
+      <h3>Nossos valores</h3>
+      <p>Transparência, acesso gratuito, linguagem simples e respeito pela inteligência de quem visita — sem enfeitar nem simplificar demais a ciência.</p>
+    </div>
+    <div class="about-card">
+      <h3>Para quem é</h3>
+      <p>Estudantes, curiosos, professores, ou qualquer pessoa que já olhou pro céu e quis entender um pouco mais sobre o que estava vendo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="evidencias">
+  <div class="section-head">
+    <span class="eyebrow-plain">Isso realmente funciona?</span>
+    <h2>O que a pesquisa acadêmica diz sobre ciência aberta</h2>
+    <p>Não é só uma aposta — há estudos reais medindo o impacto da ciência aberta e da participação cidadã.</p>
+  </div>
+  <div class="evidence-list">
+    <div class="evidence-item">
+      <span class="evidence-num">485</span>
+      <div>
+        <h3>Estudos analisados em uma revisão ampla</h3>
+        <p>Uma revisão publicada na <em>Royal Society Open Science</em> (2025) reuniu 485 estudos sobre ciência aberta e concluiu que a maioria relata impactos positivos ou mistos em citações, qualidade, eficiência, reprodutibilidade e equidade da pesquisa.</p>
+      </div>
+    </div>
+    <div class="evidence-item">
+      <span class="evidence-num">196</span>
+      <div>
+        <h3>Estudos sobre impacto social da ciência cidadã</h3>
+        <p>Outra revisão da mesma revista científica (2024) identificou quase 200 estudos mostrando que a ciência cidadã é a área da ciência aberta com mais evidência de impacto social real, principalmente em educação, conscientização ambiental e engajamento comunitário.</p>
+      </div>
+    </div>
+    <div class="evidence-item">
+      <span class="evidence-num">+</span>
+      <div>
+        <h3>Mais reuso e mais citações</h3>
+        <p>Pesquisas publicadas no arXiv indicam que compartilhar dados, código e pré-prints abertamente está associado a maior reaproveitamento do trabalho científico e mais visibilidade acadêmica, além de ter ajudado a acelerar avanços em problemas científicos importantes.</p>
+      </div>
+    </div>
+  </div>
+  <p class="evidence-source">Fontes: <a href="https://royalsocietypublishing.org/doi/10.1098/rsos.241248" target="_blank" rel="noopener" class="myth-source">Royal Society Open Science (2025) ↗</a> · <a href="https://royalsocietypublishing.org/doi/full/10.1098/rsos.240286" target="_blank" rel="noopener" class="myth-source">Royal Society Open Science (2024) ↗</a> · <a href="https://arxiv.org/pdf/2404.16171" target="_blank" rel="noopener" class="myth-source">arXiv ↗</a></p>
+</section>
+
+<div class="cta-final">
+  <div class="const-row" style="justify-content:center; margin-bottom: 12px;">
+  <a class="const-link roaming pos-andromeda" href="https://pt.wikipedia.org/wiki/Andromeda_(constela%C3%A7%C3%A3o)" target="_blank" rel="noopener" aria-label="Andrômeda — abrir na Wikipédia">
+    <svg viewBox="0 0 110 90">
+      <g class="const-lines">
+        <line x1="20" y1="20" x2="55" y2="50"/>
+        <line x1="55" y1="50" x2="95" y2="70"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="20" cy="20" r="2.6"/><circle cx="55" cy="50" r="2.4"/><circle cx="95" cy="70" r="2.4"/>
+      </g>
+      <text x="55" y="86" class="const-label">Andrômeda</text>
+    </svg>
+  </a>
+  </div>
+  <h2>Sua curiosidade já é o primeiro instrumento científico.</h2>
+  <p>Junte-se a um projeto agora e veja seu primeiro dado ser usado por pesquisadores reais.</p>
+  <a href="#projetos" class="btn-primary" style="display:inline-block;">Começar a contribuir</a>
+</div>
+
+<footer style="position: relative;">
+  <div class="const-row" style="justify-content:center; margin-bottom: 20px;">
+  <a class="const-link roaming pos-coroa" href="https://pt.wikipedia.org/wiki/Corona_Borealis" target="_blank" rel="noopener" aria-label="Coroa Boreal — abrir na Wikipédia">
+    <svg viewBox="0 0 140 90">
+      <g class="const-lines">
+        <line x1="10" y1="60" x2="25" y2="35"/>
+        <line x1="25" y1="35" x2="50" y2="15"/>
+        <line x1="50" y1="15" x2="75" y2="10"/>
+        <line x1="75" y1="10" x2="100" y2="20"/>
+        <line x1="100" y1="20" x2="120" y2="40"/>
+        <line x1="120" y1="40" x2="130" y2="65"/>
+      </g>
+      <g class="const-stars">
+        <circle cx="10" cy="60" r="2"/><circle cx="25" cy="35" r="2"/><circle cx="50" cy="15" r="2.6"/>
+        <circle cx="75" cy="10" r="2.2"/><circle cx="100" cy="20" r="2"/><circle cx="120" cy="40" r="2"/><circle cx="130" cy="65" r="2"/>
+      </g>
+      <text x="70" y="86" class="const-label">Coroa Boreal</text>
+    </svg>
+  </a>
+  </div>
+  <div class="footer-grid">
+    <div class="logo">Constela<span class="glow-c" style="color: var(--gold);">ç</span>ão</div>
+    <div class="footer-links">
+      <a href="#problema">O problema</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#impacto">Por que importa</a>
+    </div>
+  </div>
+  <div class="footer-note">Protótipo conceitual — projetos e números ilustrativos, prontos para conectar a fontes reais como NASA Citizen Science e Zooniverse.</div>
+</footer>
+
+<script>
+  const canvas = document.getElementById('constellation-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, points;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+
+  function initPoints() {
+    const count = Math.max(30, Math.floor((w * h) / 18000));
+    points = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      r: Math.random() * 1.4 + 0.6,
+      tw: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of points) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      p.tw += 0.02;
+    }
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const a = points[i], b = points[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 110) {
+          ctx.strokeStyle = `rgba(141,127,224,${0.14 * (1 - dist / 110)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (const p of points) {
+      const alpha = 0.5 + 0.5 * Math.sin(p.tw);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232,185,77,${0.4 + 0.5 * alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); initPoints(); });
+  resize();
+  initPoints();
+  draw();
+
+  // LOGIN / PROFILE SYSTEM
+  const STORAGE_KEY = 'constelacao_profile_name';
+  const navBtn = document.getElementById('navLoginBtn');
+  const modal = document.getElementById('loginModal');
+  const closeBtn = document.getElementById('modalCloseBtn');
+  const loggedOutView = document.getElementById('modalLoggedOut');
+  const loggedInView = document.getElementById('modalLoggedIn');
+  const nameInput = document.getElementById('profileNameInput');
+  const createBtn = document.getElementById('createProfileBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const nameDisplay = document.getElementById('profileNameDisplay');
+
+  function refreshNavState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      navBtn.textContent = 'Olá, ' + saved;
+      loggedOutView.style.display = 'none';
+      loggedInView.style.display = 'block';
+      nameDisplay.textContent = saved;
+    } else {
+      navBtn.textContent = 'Entrar';
+      loggedOutView.style.display = 'block';
+      loggedInView.style.display = 'none';
+    }
+  }
+
+  function openModal() { modal.classList.add('open'); }
+  function closeModal() { modal.classList.remove('open'); }
+
+  navBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  createBtn.addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+    localStorage.setItem(STORAGE_KEY, name);
+    refreshNavState();
+    closeModal();
+  });
+
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') createBtn.click();
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    refreshNavState();
+    closeModal();
+  });
+
+  refreshNavState();
+</script>
+
+</body>
+</html>
